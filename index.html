@@ -8,11 +8,10 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    /* Нежный сиренево-голубой градиент */
     background: linear-gradient(180deg, #d6e4f0 0%, #e2d6f0 100%);
     min-height: 100dvh;
     width: 100vw;
-    color: #3a2a5a; /* Темно-сиреневый текст */
+    color: #3a2a5a;
   }
 
   /* --- СТАРТОВЫЙ ЭКРАН --- */
@@ -61,7 +60,7 @@
 
   .action-btn {
     padding: 16px 40px; font-size: 20px; font-family: inherit; font-weight: bold;
-    background: #ff8c3c; /* Оранжевая кнопка */
+    background: #ff8c3c;
     color: #fff; border: none; border-radius: 20px;
     cursor: pointer; box-shadow: 0 6px 15px rgba(255, 140, 60, 0.4); transition: transform 0.2s;
   }
@@ -177,28 +176,38 @@
   }
   .done-btn:active { transform: scale(0.97); }
 
-  /* --- ФИНАЛЬНЫЙ ЭКРАН --- */
-  .final-overlay {
-    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(100, 80, 150, 0.85);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center; 
-    padding: 20px; text-align: center;
-    opacity: 0; pointer-events: none; 
-    transition: opacity 0.5s ease; 
-    z-index: 200;
+  /* --- ФИНАЛЬНЫЙ ЭКРАН (ДИПЛОМ СНИЗУ) --- */
+  .final-content {
+    display: none; /* Изначально скрыт */
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    margin-top: -20px;
+    animation: slideUp 0.8s ease-out forwards;
   }
-  .final-overlay.show { opacity: 1; pointer-events: auto; }
   
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   .diploma {
-    background: #fff; color: #4a3a6a; padding: 30px 20px; border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #4a3a6a; 
+    padding: 30px 20px; 
+    border-radius: 20px;
     border: 5px solid #ff8c3c;
-    max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    max-width: 360px; 
+    box-shadow: 0 10px 30px rgba(100, 80, 150, 0.2);
+    text-align: center;
+    backdrop-filter: blur(10px);
   }
   .diploma-title { font-size: 22px; font-weight: bold; margin-bottom: 15px; color: #ff8c3c; }
-  .diploma-text { font-size: 15px; line-height: 1.5; margin-bottom: 20px; color: #4a3a6a; }
-  .diploma-sign { font-size: 14px; font-style: italic; color: #7a6a9a; }
+  .diploma-text { font-size: 16px; line-height: 1.5; margin-bottom: 20px; }
+  .diploma-sign { font-size: 15px; font-style: italic; color: #7a6a9a; }
 
+  /* Фейерверк */
   .firework {
     position: fixed; width: 8px; height: 8px; border-radius: 50%;
     pointer-events: none; animation: shoot 1s ease-out forwards; z-index: 300;
@@ -230,15 +239,17 @@
       <img src="images/chili_bg.jpg" alt="Лисенок Чили">
       <div class="overlay-stars" id="overlayStars"></div>
     </div>
+    
+    <!-- Список заданий -->
     <div class="tasks-container" id="tasksContainer"></div>
-  </div>
 
-  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
-  <div class="final-overlay" id="finalOverlay">
-    <div class="diploma">
-      <div class="diploma-title">Ты настоящий читатель!</div>
-      <div class="diploma-text">Мои звёзды-фонари горят благодаря тебе.<br>Спасибо за помощь!</div>
-      <div class="diploma-sign">Лисёнок Чили</div>
+    <!-- Финальный блок (появляется вместо заданий) -->
+    <div class="final-content" id="finalContent">
+      <div class="diploma">
+        <div class="diploma-title">Ты настоящий читатель!</div>
+        <div class="diploma-text">Мои звёзды-фонари горят благодаря тебе.<br>Спасибо за помощь!</div>
+        <div class="diploma-sign">Лисёнок Чили</div>
+      </div>
     </div>
   </div>
 
@@ -271,9 +282,9 @@
 
   const startScreen = document.getElementById('startScreen');
   const gameScreen = document.getElementById('gameScreen');
-  const finalOverlay = document.getElementById('finalOverlay');
   const overlayStars = document.getElementById('overlayStars');
   const tasksContainer = document.getElementById('tasksContainer');
+  const finalContent = document.getElementById('finalContent');
 
   let audioCtx = null;
   function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
@@ -354,16 +365,18 @@
     localStorage.setItem('chili_completedDays', completedDays);
     
     updateGarlands();
-    renderTasks();
-
+    
     if (completedDays >= TASKS.length) {
+      // Прячем список, показываем финал
       tasksContainer.style.display = 'none';
-      setTimeout(showFinale, 500);
+      finalContent.style.display = 'flex';
+      setTimeout(showFireworks, 500);
+    } else {
+      renderTasks();
     }
   }
 
-  function showFinale() {
-    finalOverlay.classList.add('show');
+  function showFireworks() {
     playFireworkSound();
     const colors = ['#f5c542', '#ff8c3c', '#60ff60', '#6060ff', '#ffffff', '#ff60ff'];
     for (let i = 0; i < 10; i++) {
@@ -393,13 +406,13 @@
 
   document.body.addEventListener('click', initAudio, { once: true });
 
-  // Если игра уже была пройдена ранее, показываем финал сразу
+  // Проверка, если игра уже пройдена
   if (completedDays >= TASKS.length) {
     startScreen.classList.add('hidden');
     gameScreen.classList.add('active');
     updateGarlands();
     tasksContainer.style.display = 'none';
-    setTimeout(showFinale, 500);
+    finalContent.style.display = 'flex';
   }
 
 </script>
