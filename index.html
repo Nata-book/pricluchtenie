@@ -8,10 +8,11 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    background: #1a2a4a; /* Темный фон для страницы */
+    /* Нежный сиренево-голубой градиент вместо темного */
+    background: linear-gradient(180deg, #d6e4f0 0%, #e2d6f0 100%);
     min-height: 100dvh;
     width: 100vw;
-    color: #fff;
+    color: #3a2a5a; /* Темно-сиреневый текст для контраста */
   }
   
   /* Кнопки для теста */
@@ -24,15 +25,16 @@
   }
   .test-btn {
     padding: 6px 10px;
-    background: rgba(220, 80, 80, 0.9);
+    background: rgba(255, 140, 60, 0.9); /* Оранжевый */
     color: white;
     border: none;
     border-radius: 8px;
     font-size: 11px;
     cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
   }
   .test-btn.reset {
-    background: rgba(80, 80, 220, 0.9);
+    background: rgba(100, 120, 200, 0.9); /* Синий */
   }
 
   /* --- СТАРТОВЫЙ ЭКРАН --- */
@@ -47,7 +49,6 @@
   }
   .start-screen.hidden { display: none; }
 
-  /* Картинка на стартовом экране */
   .start-image {
     width: 100%;
     max-width: 600px;
@@ -62,27 +63,29 @@
     align-items: center;
     width: 100%;
     padding: 20px;
-    margin-top: -20px; /* Легкий наезд на картинку */
+    margin-top: -20px;
   }
 
   .title {
-    font-size: 26px; color: #fff; font-weight: bold;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    font-size: 26px; color: #4a3a6a; font-weight: bold;
+    text-shadow: 0 2px 5px rgba(255,255,255,0.8);
     margin-bottom: 20px; line-height: 1.3; max-width: 340px;
     text-align: center;
   }
 
   .legend {
-    font-size: 15px; color: #e0e8f0; line-height: 1.6; max-width: 340px; margin-bottom: 30px;
-    text-shadow: 0 1px 5px rgba(0,0,0,0.9); background: rgba(10, 20, 40, 0.8);
-    padding: 15px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.2);
+    font-size: 15px; color: #4a3a6a; line-height: 1.6; max-width: 340px; margin-bottom: 30px;
+    background: rgba(255, 255, 255, 0.6);
+    padding: 15px; border-radius: 16px; border: 2px solid rgba(160, 140, 200, 0.4);
     text-align: center;
+    box-shadow: 0 4px 15px rgba(100, 80, 150, 0.1);
   }
 
   .action-btn {
     padding: 16px 40px; font-size: 20px; font-family: inherit; font-weight: bold;
-    background: #2e8b57; color: #fff; border: none; border-radius: 20px;
-    cursor: pointer; box-shadow: 0 6px 15px rgba(46,139,87,0.5); transition: transform 0.2s;
+    background: #ff8c3c; /* Оранжевая кнопка */
+    color: #fff; border: none; border-radius: 20px;
+    cursor: pointer; box-shadow: 0 6px 15px rgba(255, 140, 60, 0.4); transition: transform 0.2s;
   }
   .action-btn:active { transform: scale(0.96); }
 
@@ -110,7 +113,6 @@
     display: block;
   }
 
-  /* Слой для подсветки звезд */
   .overlay-stars { 
     position: absolute; 
     top: 0; left: 0; right: 0; bottom: 0; 
@@ -118,14 +120,13 @@
     z-index: 10; 
   }
   
-  /* Эффект свечения для звезд */
   .photo-star {
     position: absolute; 
     width: 50px; height: 50px; 
     transform: translate(-50%, -50%);
     border-radius: 50%; 
     transition: background 0.5s, box-shadow 0.5s;
-    opacity: 0; /* Изначально свечения нет */
+    opacity: 0;
   }
   
   .photo-star.lit {
@@ -139,30 +140,48 @@
     max-width: 400px; 
     display: flex; 
     flex-direction: column; 
-    gap: 10px;
-    padding: 20px 10px; 
+    gap: 12px;
+    padding: 20px 15px; 
     z-index: 20; 
-    margin-top: -20px;
+    margin-top: -10px;
   }
 
   .task-item {
-    background: rgba(20, 40, 60, 0.95); 
-    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.7); /* Полупрозрачный белый */
+    border: 2px solid rgba(160, 140, 200, 0.4); /* Сиреневая рамка */
     border-radius: 16px; 
     overflow: hidden; 
-    backdrop-filter: blur(5px);
-    transition: border-color 0.3s, background 0.3s;
+    backdrop-filter: blur(8px);
+    transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 4px 10px rgba(100, 80, 150, 0.1);
   }
-  .task-item.active { border-color: #f5c542; background: rgba(20, 40, 60, 0.98); box-shadow: 0 4px 15px rgba(245, 197, 66, 0.2); }
-  .task-item.completed { border-color: #2e8b57; background: rgba(46, 139, 87, 0.4); }
-  .task-item.locked { opacity: 0.5; pointer-events: none; filter: grayscale(1); }
+  
+  /* Активный блок */
+  .task-item.active { 
+    border-color: #ff8c3c; /* Оранжевая рамка */
+    background: rgba(255, 255, 255, 0.9); 
+    box-shadow: 0 4px 15px rgba(255, 140, 60, 0.3); 
+  }
+  
+  /* Выполненный блок */
+  .task-item.completed { 
+    border-color: rgba(160, 140, 200, 0.6); 
+    background: rgba(230, 220, 250, 0.8); /* Бледно-сиреневый */
+  }
+  
+  /* Заблокированный блок */
+  .task-item.locked { 
+    opacity: 0.6; 
+    pointer-events: none; 
+    filter: grayscale(0.5); 
+  }
 
   .task-header {
-    padding: 16px 20px; font-size: 18px; font-weight: bold; color: #fff;
+    padding: 16px 20px; font-size: 18px; font-weight: bold; color: #4a3a6a;
     cursor: pointer; display: flex; justify-content: space-between; align-items: center;
   }
   .task-item.locked .task-header, .task-item.completed .task-header { cursor: default; }
-  .task-header .arrow { font-size: 14px; transition: transform 0.3s ease; }
+  .task-header .arrow { font-size: 14px; transition: transform 0.3s ease; color: #ff8c3c; }
   .task-item.active.open .task-header .arrow { transform: rotate(180deg); }
 
   .task-content {
@@ -171,19 +190,23 @@
   }
   .task-item.active.open .task-content { max-height: 200px; padding: 0 20px 20px 20px; }
 
-  .task-desc { font-size: 15px; color: #e0e8f0; line-height: 1.4; margin-bottom: 15px; }
+  .task-desc { font-size: 15px; color: #4a3a6a; line-height: 1.4; margin-bottom: 15px; }
 
+  /* Кнопка "Выполнил" внутри блока */
   .done-btn {
     padding: 12px; font-size: 16px; font-family: inherit; font-weight: bold;
-    background: #2e8b57; color: #fff; border: none; border-radius: 12px;
-    cursor: pointer; width: 100%; box-shadow: 0 4px 10px rgba(46,139,87,0.3);
+    background: #ff8c3c; /* Оранжевая */
+    color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; width: 100%; 
+    box-shadow: 0 4px 10px rgba(255, 140, 60, 0.3);
+    transition: transform 0.2s;
   }
   .done-btn:active { transform: scale(0.97); }
 
-  /* --- ФИНАЛЬНЫЙ ЭКРАН (ПОВЕРХ ВСЕГО) --- */
+  /* --- ФИНАЛЬНЫЙ ЭКРАН --- */
   .final-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(10, 20, 40, 0.95); 
+    background: rgba(100, 80, 150, 0.85); /* Сиреневое затемнение */
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; 
     padding: 20px; text-align: center;
@@ -194,13 +217,15 @@
   .final-overlay.show { opacity: 1; pointer-events: auto; }
   
   .diploma {
-    background: #fff; color: #2a1a3a; padding: 30px 20px; border-radius: 20px;
-    border: 5px solid #f5c542; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    background: #fff; color: #4a3a6a; padding: 30px 20px; border-radius: 20px;
+    border: 5px solid #ff8c3c; /* Оранжевая рамка */
+    max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
   }
-  .diploma-title { font-size: 22px; font-weight: bold; margin-bottom: 15px; color: #2e8b57; }
-  .diploma-text { font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
-  .diploma-sign { font-size: 14px; font-style: italic; color: #666; }
+  .diploma-title { font-size: 22px; font-weight: bold; margin-bottom: 15px; color: #ff8c3c; }
+  .diploma-text { font-size: 15px; line-height: 1.5; margin-bottom: 20px; color: #4a3a6a; }
+  .diploma-sign { font-size: 14px; font-style: italic; color: #7a6a9a; }
 
+  /* Фейерверк */
   .firework {
     position: fixed; width: 8px; height: 8px; border-radius: 50%;
     pointer-events: none; animation: shoot 1s ease-out forwards; z-index: 300;
@@ -263,7 +288,6 @@
     "Прочитай свою любимую сказку (или главу из большой книги)."
   ];
 
-  // Координаты подсветки (точно по нарисованным звездам)
   const STAR_COORDS = [
     { top: '12%', left: '31%' }, { top: '17%', left: '35%' },
     { top: '27%', left: '42%' }, { top: '36%', left: '47%' },
@@ -373,7 +397,7 @@
   function showFinale() {
     finalOverlay.classList.add('show');
     playFireworkSound();
-    const colors = ['#f5c542', '#ff6060', '#60ff60', '#6060ff', '#ffffff', '#ff60ff'];
+    const colors = ['#f5c542', '#ff8c3c', '#60ff60', '#6060ff', '#ffffff', '#ff60ff'];
     for (let i = 0; i < 10; i++) {
       setTimeout(() => {
         const x = window.innerWidth * (0.2 + Math.random() * 0.6);
@@ -399,7 +423,6 @@
     renderTasks();
   });
 
-  // ТЕСТ ФИНАЛА
   document.getElementById('testFinalBtn').addEventListener('click', () => {
     localStorage.setItem('chili_completedDays', '10');
     localStorage.setItem('chili_lastTime', '0');
@@ -413,7 +436,6 @@
     setTimeout(showFinale, 500);
   });
 
-  // СБРОС ПРОГРЕССА
   document.getElementById('resetBtn').addEventListener('click', () => {
     localStorage.setItem('chili_completedDays', '0');
     localStorage.setItem('chili_lastTime', '0');
