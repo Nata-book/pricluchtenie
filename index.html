@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>10 дней приключтения с лисёнком Чили</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
+    background: url('images/chili_bg.jpg') no-repeat center center;
+    background-size: cover;
+    background-attachment: fixed;
+    height: 100dvh;
+    width: 100vw;
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    user-select: none;
+    color: #fff;
+  }
+  
+  body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 20, 40, 0.25);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .start-screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; text-align: center; z-index: 100;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    background: rgba(10, 20, 40, 0.7);
+  }
+  .start-screen.hidden { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+  
+  .title {
+    font-size: 26px; color: #fff; font-weight: bold;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    margin-bottom: 30px; line-height: 1.3; max-width: 340px;
+  }
+  
+  .start-garland {
+    position: relative; width: 90%; max-width: 340px; height: 60px;
+    margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px;
+  }
+  .start-garland::before {
+    content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px;
+    background: rgba(255, 255, 255, 0.6); z-index: 1;
+  }
+  .start-star {
+    position: relative; width: 24px; height: 24px; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: #4a6a8a;
+    transition: color 0.5s, text-shadow 0.5s, transform 0.3s;
+  }
+  .start-star.lit {
+    color: #f5c542; text-shadow: 0 0 15px #f5c542, 0 0 25px #f5c542;
+    animation: pop 0.4s ease;
+  }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
+
+  .legend {
+    font-size: 15px; color: #e0e8f0; line-height: 1.6; max-width: 340px; margin-bottom: 30px;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.9); background: rgba(10, 20, 40, 0.8);
+    padding: 15px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .action-btn {
+    padding: 16px 40px; font-size: 20px; font-family: inherit; font-weight: bold;
+    background: #2e8b57; color: #fff; border: none; border-radius: 20px;
+    cursor: pointer; box-shadow: 0 6px 15px rgba(46,139,87,0.5); transition: transform 0.2s;
+  }
+  .action-btn:active { transform: scale(0.96); }
+
+  .game-screen {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 10px; opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease; z-index: 50; overflow-y: auto;
+  }
+  .game-screen.active { opacity: 1; pointer-events: auto; }
+
+  .overlay-stars { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 10; }
+  .photo-star {
+    position: absolute; width: 40px; height: 40px; transform: translate(-50%, -50%);
+    border-radius: 50%; transition: background 0.5s, box-shadow 0.5s;
+  }
+  .photo-star.lit {
+    background: radial-gradient(circle, rgba(245, 197, 66, 0.9) 0%, rgba(245, 197, 66, 0) 70%);
+    box-shadow: 0 0 30px 15px rgba(245, 197, 66, 0.6);
+  }
+
+  .tasks-container {
+    width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px;
+    padding-bottom: 40px; z-index: 20; margin-top: 280px;
+  }
+
+  /* Кнопка для тестирования */
+  .test-btn {
+    position: fixed;
+    top: 10px; right: 10px;
+    padding: 8px 12px;
+    background: rgba(220, 80, 80, 0.8);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 1000;
+  }
+
+  .task-item {
+    background: rgba(20, 40, 60, 0.85); border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px; overflow: hidden; backdrop-filter: blur(5px);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .task-item.active { border-color: #f5c542; background: rgba(20, 40, 60, 0.95); box-shadow: 0 4px 15px rgba(245, 197, 66, 0.2); }
+  .task-item.completed { border-color: #2e8b57; background: rgba(46, 139, 87, 0.4); }
+  .task-item.locked { opacity: 0.5; pointer-events: none; filter: grayscale(1); }
+
+  .task-header {
+    padding: 16px 20px; font-size: 18px; font-weight: bold; color: #fff;
+    cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+  }
+  .task-item.locked .task-header, .task-item.completed .task-header { cursor: default; }
+  .task-header .arrow { font-size: 14px; transition: transform 0.3s ease; }
+  .task-item.active.open .task-header .arrow { transform: rotate(180deg); }
+
+  .task-content {
+    max-height: 0; overflow: hidden; transition: max-height 0.4s ease-in-out, padding 0.4s ease;
+    padding: 0 20px;
+  }
+  .task-item.active.open .task-content { max-height: 200px; padding: 0 20px 20px 20px; }
+
+  .task-desc { font-size: 15px; color: #e0e8f0; line-height: 1.4; margin-bottom: 15px; }
+
+  .done-btn {
+    padding: 12px; font-size: 16px; font-family: inherit; font-weight: bold;
+    background: #2e8b57; color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; width: 100%; box-shadow: 0 4px 10px rgba(46,139,87,0.3);
+  }
+  .done-btn:active { transform: scale(0.97); }
+
+  .final-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 20, 40, 0.95); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.5s ease; z-index: 200;
+  }
+  .final-overlay.show { opacity: 1; pointer-events: auto; }
+  
+  .diploma {
+    background: #fff; color: #2a1a3a; padding: 30px 20px; border-radius: 20px;
+    border: 5px solid #f5c542; max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .diploma-title { font-size: 22px; font-weight: bold; margin-bottom: 15px; color: #2e8b57; }
+  .diploma-text { font-size: 15px; line-height: 1.5; margin-bottom: 20px; }
+  .diploma-sign { font-size: 14px; font-style: italic; color: #666; }
+
+  .firework {
+    position: fixed; width: 8px; height: 8px; border-radius: 50%;
+    pointer-events: none; animation: shoot 1s ease-out forwards; z-index: 300;
+  }
+  @keyframes shoot { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+</style>
+</head>
+<body>
+
+  <!-- Кнопка для теста финала -->
+  <button class="test-btn" id="testFinalBtn">Тест финала</button>
+
+  <div class="start-screen" id="startScreen">
+    <h1 class="title">10 дней приключтения<br>с лисёнком Чили</h1>
+    <div class="start-garland" id="startGarland"></div>
+    <div class="legend">
+      Помоги лисёнку Чили зажечь гирлянду.<br>
+      Открывай задания 10 дней подряд.<br>
+      Выполняй задания и смотри, что получится!<br>
+      Будь настойчивым и у тебя всё получится!
+    </div>
+    <button class="action-btn" id="startBtn">Начать приключтение</button>
+  </div>
+
+  <div class="game-screen" id="gameScreen">
+    <div class="overlay-stars" id="overlayStars"></div>
+    <div class="tasks-container" id="tasksContainer"></div>
+  </div>
+
+  <div class="final-overlay" id="finalOverlay">
+    <div class="diploma">
+      <div class="diploma-title">Ты настоящий читатель!</div>
+      <div class="diploma-text">Мои звёзды-фонари горят благодаря тебе.<br>Спасибо за помощь!</div>
+      <div class="diploma-sign">Лисёнок Чили</div>
+    </div>
+  </div>
+
+<script>
+  const TASKS = [
+    "Прочитай сегодня новогоднюю (зимнюю) историю.",
+    "Прочитай 10 минут книгу перед сном.",
+    "Прочитай сегодня маме или папе вслух.",
+    "Найди в книге 5 слов, которые начинаются на букву «С».",
+    "Прочитай рассказ про животных.",
+    "Прочитай стихотворение и выучи две строчки наизусть.",
+    "Прочитай книгу про приключения или путешествия.",
+    "Прочитай и нарисуй главного героя из своей истории.",
+    "Прочитай книгу, где главный герой — твой ровесник.",
+    "Прочитай свою любимую сказку (или главу из большой книги)."
+  ];
+
+  const STAR_COORDS = [
+    { top: '16%', left: '32%' }, { top: '20%', left: '37%' },
+    { top: '26%', left: '43%' }, { top: '33%', left: '47%' },
+    { top: '38%', left: '50%' }, { top: '33%', left: '53%' },
+    { top: '26%', left: '57%' }, { top: '20%', left: '62%' },
+    { top: '16%', left: '66%' }, { top: '14%', left: '70%' }
+  ];
+
+  let completedDays = parseInt(localStorage.getItem('chili_completedDays') || '0');
+  let lastCompletionTime = parseInt(localStorage.getItem('chili_lastTime') || '0');
+  
+  const MS_IN_DAY = 24 * 60 * 60 * 1000;
+
+  const startScreen = document.getElementById('startScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const finalOverlay = document.getElementById('finalOverlay');
+  const startGarland = document.getElementById('startGarland');
+  const overlayStars = document.getElementById('overlayStars');
+  const tasksContainer = document.getElementById('tasksContainer');
+
+  // ====== АУДИО ======
+  let audioCtx = null;
+  function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+  function playTone(freq, duration, volume = 0.15, type = 'sine') {
+    if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq; const t = audioCtx.currentTime + 0.01;
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(volume, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t); osc.stop(t + duration + 0.05);
+  }
+  function soundCorrect() { playTone(880, 0.15, 0.12); setTimeout(() => playTone(1100, 0.15, 0.1), 80); setTimeout(() => playTone(1320, 0.2, 0.08), 160); }
+  function playFireworkSound() { playTone(523.25, 0.4, 0.1); setTimeout(() => playTone(659.25, 0.4, 0.1), 150); setTimeout(() => playTone(783.99, 0.4, 0.1), 300); setTimeout(() => playTone(1046.50, 0.8, 0.15), 450); }
+
+  // ====== ИНИЦИАЛИЗАЦИЯ ======
+  function createStartGarland() {
+    startGarland.innerHTML = '';
+    for (let i = 0; i < 10; i++) { const star = document.createElement('div'); star.className = 'start-star'; star.textContent = '★'; startGarland.appendChild(star); }
+  }
+  createStartGarland();
+
+  function createOverlayStars() {
+    overlayStars.innerHTML = '';
+    STAR_COORDS.forEach((coord, index) => {
+      const star = document.createElement('div'); star.className = 'photo-star'; star.id = `photo-star-${index}`;
+      star.style.top = coord.top; star.style.left = coord.left; overlayStars.appendChild(star);
+    });
+  }
+  createOverlayStars();
+
+  // ====== ЛОГИКА ======
+  function updateGarlands() {
+    const startStars = startGarland.querySelectorAll('.start-star');
+    startStars.forEach((star, index) => { if (index < completedDays) star.classList.add('lit'); else star.classList.remove('lit'); });
+
+    for (let i = 0; i < 10; i++) {
+      const star = document.getElementById(`photo-star-${i}`);
+      if (i < completedDays) star.classList.add('lit'); else star.classList.remove('lit');
+    }
+  }
+
+  function renderTasks() {
+    tasksContainer.innerHTML = '';
+    
+    const now = Date.now();
+    const timePassed = now - lastCompletionTime;
+    const canOpenNext = timePassed >= MS_IN_DAY;
+
+    TASKS.forEach((taskText, index) => {
+      const item = document.createElement('div'); item.className = 'task-item';
+      
+      if (index < completedDays) {
+        item.classList.add('completed');
+      } else if (index === completedDays && canOpenNext) {
+        item.classList.add('active');
+      } else {
+        item.classList.add('locked');
+      }
+
+      let headerText = `Приключтение ${index + 1}`;
+      if (index === completedDays && !canOpenNext) {
+         headerText = `Приключтение ${index + 1} (Жди завтра!)`;
+      }
+
+      item.innerHTML = `
+        <div class="task-header">
+          <span>${headerText}</span>
+          ${index < completedDays ? '✅' : '<span class="arrow">▼</span>'}
+        </div>
+        <div class="task-content">
+          <div class="task-desc">${taskText}</div>
+          <button class="done-btn" onclick="completeTask(${index})">Я выполнил!</button>
+        </div>
+      `;
+      
+      if (index === completedDays && canOpenNext) {
+        const header = item.querySelector('.task-header');
+        header.addEventListener('click', () => item.classList.toggle('open'));
+      }
+
+      tasksContainer.appendChild(item);
+    });
+  }
+
+  window.completeTask = function(index) {
+    if (index !== completedDays) return;
+    
+    lastCompletionTime = Date.now();
+    localStorage.setItem('chili_lastTime', lastCompletionTime);
+    
+    soundCorrect();
+    completedDays++;
+    localStorage.setItem('chili_completedDays', completedDays);
+    
+    updateGarlands();
+    renderTasks();
+
+    if (completedDays >= TASKS.length) {
+      tasksContainer.style.display = 'none';
+      setTimeout(showFinale, 500);
+    }
+  }
+
+  function showFinale() {
+    finalOverlay.classList.add('show');
+    playFireworkSound();
+    const colors = ['#f5c542', '#ff6060', '#60ff60', '#6060ff', '#ffffff', '#ff60ff'];
+    for (let i = 0; i < 8; i++) {
+      setTimeout(() => {
+        const x = window.innerWidth * (0.2 + Math.random() * 0.6);
+        const y = window.innerHeight * (0.1 + Math.random() * 0.4);
+        for (let j = 0; j < 20; j++) {
+          const p = document.createElement('div'); p.className = 'firework';
+          p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          p.style.boxShadow = `0 0 8px ${p.style.backgroundColor}`;
+          const angle = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 100;
+          p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`); p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+          p.style.left = `${x}px`; p.style.top = `${y}px`;
+          document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+        }
+      }, i * 300);
+    }
+  }
+
+  // ====== ОБРАБОТЧИКИ ======
+  document.getElementById('startBtn').addEventListener('click', () => {
+    initAudio();
+    startScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+    updateGarlands();
+    renderTasks();
+  });
+
+  // Кнопка для теста
+  document.getElementById('testFinalBtn').addEventListener('click', () => {
+    localStorage.setItem('chili_completedDays', '10');
+    localStorage.setItem('chili_lastTime', '0');
+    completedDays = 10;
+    lastCompletionTime = 0;
+    startScreen.classList.add('hidden');
+    gameScreen.classList.add('active');
+    updateGarlands();
+    showFinale();
+  });
+
+  document.body.addEventListener('click', initAudio, { once: true });
+
+  if (completedDays >= TASKS.length) {
+    setTimeout(() => {
+      finalOverlay.classList.add('show');
+    }, 500);
+  }
+
+</script>
+</body>
+</html>
