@@ -8,33 +8,11 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    /* Нежный сиренево-голубой градиент вместо темного */
+    /* Нежный сиренево-голубой градиент */
     background: linear-gradient(180deg, #d6e4f0 0%, #e2d6f0 100%);
     min-height: 100dvh;
     width: 100vw;
-    color: #3a2a5a; /* Темно-сиреневый текст для контраста */
-  }
-  
-  /* Кнопки для теста */
-  .test-controls {
-    position: fixed;
-    top: 10px; right: 10px;
-    display: flex;
-    gap: 8px;
-    z-index: 1000;
-  }
-  .test-btn {
-    padding: 6px 10px;
-    background: rgba(255, 140, 60, 0.9); /* Оранжевый */
-    color: white;
-    border: none;
-    border-radius: 8px;
-    font-size: 11px;
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-  }
-  .test-btn.reset {
-    background: rgba(100, 120, 200, 0.9); /* Синий */
+    color: #3a2a5a; /* Темно-сиреневый текст */
   }
 
   /* --- СТАРТОВЫЙ ЭКРАН --- */
@@ -147,8 +125,8 @@
   }
 
   .task-item {
-    background: rgba(255, 255, 255, 0.7); /* Полупрозрачный белый */
-    border: 2px solid rgba(160, 140, 200, 0.4); /* Сиреневая рамка */
+    background: rgba(255, 255, 255, 0.7);
+    border: 2px solid rgba(160, 140, 200, 0.4);
     border-radius: 16px; 
     overflow: hidden; 
     backdrop-filter: blur(8px);
@@ -156,20 +134,17 @@
     box-shadow: 0 4px 10px rgba(100, 80, 150, 0.1);
   }
   
-  /* Активный блок */
   .task-item.active { 
-    border-color: #ff8c3c; /* Оранжевая рамка */
+    border-color: #ff8c3c;
     background: rgba(255, 255, 255, 0.9); 
     box-shadow: 0 4px 15px rgba(255, 140, 60, 0.3); 
   }
   
-  /* Выполненный блок */
   .task-item.completed { 
     border-color: rgba(160, 140, 200, 0.6); 
-    background: rgba(230, 220, 250, 0.8); /* Бледно-сиреневый */
+    background: rgba(230, 220, 250, 0.8); 
   }
   
-  /* Заблокированный блок */
   .task-item.locked { 
     opacity: 0.6; 
     pointer-events: none; 
@@ -192,10 +167,9 @@
 
   .task-desc { font-size: 15px; color: #4a3a6a; line-height: 1.4; margin-bottom: 15px; }
 
-  /* Кнопка "Выполнил" внутри блока */
   .done-btn {
     padding: 12px; font-size: 16px; font-family: inherit; font-weight: bold;
-    background: #ff8c3c; /* Оранжевая */
+    background: #ff8c3c;
     color: #fff; border: none; border-radius: 12px;
     cursor: pointer; width: 100%; 
     box-shadow: 0 4px 10px rgba(255, 140, 60, 0.3);
@@ -206,7 +180,7 @@
   /* --- ФИНАЛЬНЫЙ ЭКРАН --- */
   .final-overlay {
     position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(100, 80, 150, 0.85); /* Сиреневое затемнение */
+    background: rgba(100, 80, 150, 0.85);
     display: flex; flex-direction: column;
     align-items: center; justify-content: center; 
     padding: 20px; text-align: center;
@@ -218,14 +192,13 @@
   
   .diploma {
     background: #fff; color: #4a3a6a; padding: 30px 20px; border-radius: 20px;
-    border: 5px solid #ff8c3c; /* Оранжевая рамка */
+    border: 5px solid #ff8c3c;
     max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
   }
   .diploma-title { font-size: 22px; font-weight: bold; margin-bottom: 15px; color: #ff8c3c; }
   .diploma-text { font-size: 15px; line-height: 1.5; margin-bottom: 20px; color: #4a3a6a; }
   .diploma-sign { font-size: 14px; font-style: italic; color: #7a6a9a; }
 
-  /* Фейерверк */
   .firework {
     position: fixed; width: 8px; height: 8px; border-radius: 50%;
     pointer-events: none; animation: shoot 1s ease-out forwards; z-index: 300;
@@ -235,11 +208,6 @@
 </style>
 </head>
 <body>
-
-  <div class="test-controls">
-    <button class="test-btn" id="testFinalBtn">Тест финала</button>
-    <button class="test-btn reset" id="resetBtn">Сброс</button>
-  </div>
 
   <!-- СТАРТОВЫЙ ЭКРАН -->
   <div class="start-screen" id="startScreen">
@@ -423,26 +391,16 @@
     renderTasks();
   });
 
-  document.getElementById('testFinalBtn').addEventListener('click', () => {
-    localStorage.setItem('chili_completedDays', '10');
-    localStorage.setItem('chili_lastTime', '0');
-    completedDays = 10;
-    lastCompletionTime = 0;
-    
+  document.body.addEventListener('click', initAudio, { once: true });
+
+  // Если игра уже была пройдена ранее, показываем финал сразу
+  if (completedDays >= TASKS.length) {
     startScreen.classList.add('hidden');
     gameScreen.classList.add('active');
     updateGarlands();
-    tasksContainer.style.display = 'none'; 
+    tasksContainer.style.display = 'none';
     setTimeout(showFinale, 500);
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    localStorage.setItem('chili_completedDays', '0');
-    localStorage.setItem('chili_lastTime', '0');
-    location.reload(); 
-  });
-
-  document.body.addEventListener('click', initAudio, { once: true });
+  }
 
 </script>
 </body>
