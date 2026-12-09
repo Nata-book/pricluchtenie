@@ -8,17 +8,22 @@
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
-    background: #1a2a4a; /* Темный фон для страницы */
+    background: #1a2a4a;
     min-height: 100dvh;
     width: 100vw;
     color: #fff;
     overflow-x: hidden;
   }
   
-  /* Кнопка для теста */
-  .test-btn {
+  /* Кнопки для теста */
+  .test-controls {
     position: fixed;
     top: 10px; right: 10px;
+    display: flex;
+    gap: 8px;
+    z-index: 1000;
+  }
+  .test-btn {
     padding: 8px 12px;
     background: rgba(220, 80, 80, 0.9);
     color: white;
@@ -26,7 +31,9 @@
     border-radius: 8px;
     font-size: 12px;
     cursor: pointer;
-    z-index: 1000;
+  }
+  .test-btn.reset {
+    background: rgba(80, 80, 220, 0.9);
   }
 
   /* --- СТАРТОВЫЙ ЭКРАН --- */
@@ -89,11 +96,10 @@
   }
   .game-screen.active { display: flex; }
 
-  /* Контейнер для картинки */
   .image-container {
     position: relative;
     width: 100%;
-    max-width: 600px; /* Ограничиваем максимальную ширину на планшетах */
+    max-width: 600px;
     margin: 0 auto;
     flex-shrink: 0;
   }
@@ -104,7 +110,6 @@
     display: block;
   }
 
-  /* Слой для звезд (абсолютное позиционирование внутри картинки) */
   .overlay-stars { 
     position: absolute; 
     top: 0; left: 0; right: 0; bottom: 0; 
@@ -133,7 +138,7 @@
     gap: 10px;
     padding: 20px 10px; 
     z-index: 20; 
-    margin-top: -20px; /* Чуть-чуть наезжает на картинку */
+    margin-top: -20px;
   }
 
   .task-item {
@@ -197,10 +202,11 @@
 </head>
 <body>
 
-  <!-- Кнопка для теста -->
-  <button class="test-btn" id="testFinalBtn">Тест финала</button>
+  <div class="test-controls">
+    <button class="test-btn" id="testFinalBtn">Тест финала</button>
+    <button class="test-btn reset" id="resetBtn">Сброс</button>
+  </div>
 
-  <!-- СТАРТОВЫЙ ЭКРАН -->
   <div class="start-screen" id="startScreen">
     <h1 class="title">10 дней приключтения<br>с лисёнком Чили</h1>
     <div class="start-garland" id="startGarland"></div>
@@ -213,20 +219,14 @@
     <button class="action-btn" id="startBtn">Начать приключтение</button>
   </div>
 
-  <!-- ЭКРАН С ЗАДАНИЯМИ -->
   <div class="game-screen" id="gameScreen">
-    
-    <!-- Картинка с лисенком и звездами -->
     <div class="image-container">
       <img src="images/chili_bg.jpg" alt="Лисенок Чили">
       <div class="overlay-stars" id="overlayStars"></div>
     </div>
-
-    <!-- Список заданий -->
     <div class="tasks-container" id="tasksContainer"></div>
   </div>
 
-  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
   <div class="final-overlay" id="finalOverlay">
     <div class="diploma">
       <div class="diploma-title">Ты настоящий читатель!</div>
@@ -249,19 +249,12 @@
     "Прочитай свою любимую сказку (или главу из большой книги)."
   ];
 
-  // Координаты 10 звезд (строго по картинке, слева направо по дуге)
-  // Я подобрал их так, чтобы они совпадали с нарисованными звездами на фоне
   const STAR_COORDS = [
-    { top: '12%', left: '31%' }, // 1
-    { top: '17%', left: '35%' }, // 2
-    { top: '27%', left: '42%' }, // 3
-    { top: '36%', left: '47%' }, // 4
-    { top: '38%', left: '52%' }, // 5 (центр)
-    { top: '35%', left: '57%' }, // 6
-    { top: '26%', left: '62%' }, // 7
-    { top: '18%', left: '67%' }, // 8
-    { top: '13%', left: '71%' }, // 9
-    { top: '15%', left: '75%' }  // 10
+    { top: '12%', left: '31%' }, { top: '17%', left: '35%' },
+    { top: '27%', left: '42%' }, { top: '36%', left: '47%' },
+    { top: '38%', left: '52%' }, { top: '35%', left: '57%' },
+    { top: '26%', left: '62%' }, { top: '18%', left: '67%' },
+    { top: '13%', left: '71%' }, { top: '15%', left: '75%' }
   ];
 
   let completedDays = parseInt(localStorage.getItem('chili_completedDays') || '0');
@@ -276,7 +269,6 @@
   const overlayStars = document.getElementById('overlayStars');
   const tasksContainer = document.getElementById('tasksContainer');
 
-  // ====== АУДИО ======
   let audioCtx = null;
   function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
   function playTone(freq, duration, volume = 0.15, type = 'sine') {
@@ -290,7 +282,6 @@
   function soundCorrect() { playTone(880, 0.15, 0.12); setTimeout(() => playTone(1100, 0.15, 0.1), 80); setTimeout(() => playTone(1320, 0.2, 0.08), 160); }
   function playFireworkSound() { playTone(523.25, 0.4, 0.1); setTimeout(() => playTone(659.25, 0.4, 0.1), 150); setTimeout(() => playTone(783.99, 0.4, 0.1), 300); setTimeout(() => playTone(1046.50, 0.8, 0.15), 450); }
 
-  // ====== ИНИЦИАЛИЗАЦИЯ ======
   function createStartGarland() {
     startGarland.innerHTML = '';
     for (let i = 0; i < 10; i++) { const star = document.createElement('div'); star.className = 'start-star'; star.textContent = '★'; startGarland.appendChild(star); }
@@ -306,13 +297,10 @@
   }
   createOverlayStars();
 
-  // ====== ЛОГИКА ======
   function updateGarlands() {
-    // Маленькие звездочки на стартовом экране
     const startStars = startGarland.querySelectorAll('.start-star');
     startStars.forEach((star, index) => { if (index < completedDays) star.classList.add('lit'); else star.classList.remove('lit'); });
 
-    // Звезды на картинке (зажигаем ровно столько, сколько выполнено)
     for (let i = 0; i < 10; i++) {
       const star = document.getElementById(`photo-star-${i}`);
       if (star) {
@@ -332,18 +320,12 @@
     TASKS.forEach((taskText, index) => {
       const item = document.createElement('div'); item.className = 'task-item';
       
-      if (index < completedDays) {
-        item.classList.add('completed');
-      } else if (index === completedDays && canOpenNext) {
-        item.classList.add('active');
-      } else {
-        item.classList.add('locked');
-      }
+      if (index < completedDays) item.classList.add('completed');
+      else if (index === completedDays && canOpenNext) item.classList.add('active');
+      else item.classList.add('locked');
 
       let headerText = `Приключтение ${index + 1}`;
-      if (index === completedDays && !canOpenNext) {
-         headerText = `Приключтение ${index + 1} (Жди завтра!)`;
-      }
+      if (index === completedDays && !canOpenNext) headerText = `Приключтение ${index + 1} (Жди завтра!)`;
 
       item.innerHTML = `
         <div class="task-header">
@@ -360,7 +342,6 @@
         const header = item.querySelector('.task-header');
         header.addEventListener('click', () => item.classList.toggle('open'));
       }
-
       tasksContainer.appendChild(item);
     });
   }
@@ -388,7 +369,7 @@
     finalOverlay.classList.add('show');
     playFireworkSound();
     const colors = ['#f5c542', '#ff6060', '#60ff60', '#6060ff', '#ffffff', '#ff60ff'];
-    for (let i = 0; i < 10; i++) { // Чуть больше залпов для финала
+    for (let i = 0; i < 10; i++) {
       setTimeout(() => {
         const x = window.innerWidth * (0.2 + Math.random() * 0.6);
         const y = window.innerHeight * (0.1 + Math.random() * 0.4);
@@ -405,7 +386,6 @@
     }
   }
 
-  // ====== ОБРАБОТЧИКИ ======
   document.getElementById('startBtn').addEventListener('click', () => {
     initAudio();
     startScreen.classList.add('hidden');
@@ -414,19 +394,25 @@
     renderTasks();
   });
 
-  // Кнопка для теста
+  // ТЕСТ ФИНАЛА
   document.getElementById('testFinalBtn').addEventListener('click', () => {
     localStorage.setItem('chili_completedDays', '10');
     localStorage.setItem('chili_lastTime', '0');
     completedDays = 10;
     lastCompletionTime = 0;
     
-    // Скрываем стартовый экран и показываем игру, чтобы звезды зажглись
     startScreen.classList.add('hidden');
     gameScreen.classList.add('active');
     updateGarlands();
-    
+    tasksContainer.style.display = 'none'; // Скрываем список для чистоты финала
     setTimeout(showFinale, 500);
+  });
+
+  // СБРОС ПРОГРЕССА
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    localStorage.setItem('chili_completedDays', '0');
+    localStorage.setItem('chili_lastTime', '0');
+    location.reload(); // Перезагружаем страницу
   });
 
   document.body.addEventListener('click', initAudio, { once: true });
